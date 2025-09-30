@@ -1,0 +1,85 @@
+#include <stdio.h>
+#include <limits.h>   // For INT_MAX
+
+#define MAX 50        // Maximum number of vertices
+
+// Function to find the vertex with minimum key value
+int FindMinKey(int key[], int mstSet[], int V) {
+    int min = INT_MAX;
+    int min_index = -1;
+
+    for (int v = 0; v < V; v++) {
+        if (mstSet[v] == 0 && key[v] < min) {
+            min = key[v];
+            min_index = v;
+        }
+    }
+
+    return min_index;
+}
+
+// Function to print the constructed MST
+void PrintMST(int parent[], int graph[MAX][MAX], int V) {
+    int totalCost = 0;
+
+    printf("\nEdge   Weight\n");
+    for (int i = 1; i < V; i++) {
+        printf("%d - %d    %d\n", parent[i], i, graph[i][parent[i]]);
+        totalCost += graph[i][parent[i]];
+    }
+
+    printf("\nTotal cost of MST: %d\n", totalCost);
+}
+
+// Function to construct MST using Prim's algorithm
+void PrimMST(int graph[MAX][MAX], int V) {
+    int parent[MAX];
+    int key[MAX];
+    int mstSet[MAX];
+
+    // Initialize all keys as infinite and mstSet[] as false
+    for (int i = 0; i < V; i++) {
+        key[i] = INT_MAX;
+        mstSet[i] = 0;
+        parent[i] = -1;
+    }
+
+    key[0] = 0;  // Start from the first vertex
+
+    for (int count = 0; count < V - 1; count++) {
+        int u = FindMinKey(key, mstSet, V);
+        mstSet[u] = 1;
+
+        for (int v = 0; v < V; v++) {
+            if (graph[u][v] != 0 && mstSet[v] == 0 && graph[u][v] < key[v]) {
+                parent[v] = u;
+                key[v] = graph[u][v];
+            }
+        }
+    }
+
+    PrintMST(parent, graph, V);
+}
+
+// Main function
+int main() {
+    int V;
+    int graph[MAX][MAX];
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &V);
+
+    printf("Enter adjacency matrix:\n");
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++) {
+            scanf("%d", &graph[i][j]);
+            if (i == j) {
+                graph[i][j] = 0; // No self-loop
+            }
+        }
+    }
+
+    PrimMST(graph, V);
+
+    return 0;
+}
